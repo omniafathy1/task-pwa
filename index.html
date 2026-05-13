@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#667eea">
+  <meta name="description" content="A simple and efficient To-Do PWA">
+  <title>To Do PWA</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='50%' font-size='120' fill='white' text-anchor='middle' dy='.3em'>✓</text></svg>">
+</head>
+
+<body>
+  <div class="offline-indicator" id="offlineIndicator">📡 You are offline - Using cached data</div>
+  
+  <div class="container">
+    <header class="app-header">
+      <h1>📋 To Do List</h1>
+      <p class="subtitle">Stay organized and productive</p>
+      <div class="storage-info" id="storageInfo"></div>
+    </header>
+
+    <div class="card">
+      <h3>➕ Add New Task</h3>
+
+      <input id="title" placeholder="Enter task title..." />
+
+      <div class="row">
+        <input id="hours" placeholder="Hours" type="number" min="0" max="23">
+        <input id="mins" placeholder="Mins" type="number" min="0" max="59">
+      </div>
+
+      <div class="row">
+        <select id="day"></select>
+        <select id="month"></select>
+        <select id="year"></select>
+      </div>
+
+      <button onclick="addTask()" class="btn-primary">Add Task</button>
+    </div>
+
+    <div class="notification-section">
+      <button id="notifyBtn" onclick="enableNotifications()" class="btn-notify">
+        🔔 Enable Notifications
+      </button>
+      <p id="notifyStatus" class="status-message"></p>
+    </div>
+
+    <div class="tasks-section">
+      <h2>📝 Your Tasks</h2>
+      <ul id="list" class="task-list"></ul>
+      <p id="emptyMessage" class="empty-message">No tasks yet. Add one to get started!</p>
+      <div class="db-actions">
+        <button onclick="showStorageInfo()" class="btn-info">📊 Storage Info</button>
+        <button onclick="exportTasks()" class="btn-info">💾 Export Tasks</button>
+        <button onclick="syncData()" class="btn-info">🔄 Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+
+  <script>
+    (async () => {
+      if ("serviceWorker" in navigator) {
+        try {
+          await navigator.serviceWorker.register("sw.js");
+          console.log("✓ Service Worker Registered");
+        } catch (err) {
+          console.error("Service Worker Error:", err);
+        }
+      }
+    })();
+    
+    // Load tasks and initialize on page load
+    window.addEventListener("load", () => {
+      loadTasks();
+      updateNotificationUI();
+      updateStorageInfo();
+      handleOfflineOnline();
+      
+      // Update storage info every 5 seconds
+      setInterval(updateStorageInfo, 5000);
+    });
+  </script>
+
+</body>
+</html>
